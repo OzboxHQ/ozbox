@@ -24,6 +24,8 @@ regexes = [
   '''^fedcba9876543210fedcba9876543210$''',
   # Stripe-shaped strings used to prove redaction; the letters are a counting sequence, not a key
   '''^sk_live_(abc123|abcdefghijklmnopqrstuvwx(yz0123)?|abcdef0123456789|0123456789abcdefghijklmn)$''',
+  # a Stripe-shaped test value carrying the word SENTINEL, planted to prove a staging value never leaks (a made-up string)
+  '''^sk_test_STAGINGVALUESENTINEL0123456789$''',
   # tokens carrying the word SENTINEL: planted so a test can prove they never leak
   '''^hvs\.SENTINEL-0123456789abcdef$''',
   '''^SENTINEL3abcdef$''',

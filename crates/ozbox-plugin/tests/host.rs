@@ -9,15 +9,20 @@ use ozbox_plugin::host::{Approvals, Plugin, PluginBackend, PluginError, TunnelPl
 use serde_json::json;
 
 fn example(name: &str) -> PathBuf {
+    // Cargo's layout of intermediate files has changed between releases, so look for the built example in the
+    // `examples` folder of every directory above this test program rather than at one fixed depth.
     let exe = std::env::current_exe().unwrap();
-    let dir = exe.parent().unwrap().parent().unwrap().join("examples");
-    let p = dir.join(name);
-    assert!(
-        p.exists(),
-        "the example {name} is built by `cargo test`: {}",
-        p.display()
-    );
-    p
+    let found = exe
+        .ancestors()
+        .skip(1)
+        .map(|dir| dir.join("examples").join(name))
+        .find(|p| p.is_file());
+    found.unwrap_or_else(|| {
+        panic!(
+            "the example {name} is built by `cargo test`, but was not found above {}",
+            exe.display()
+        )
+    })
 }
 
 /// A plugin folder holding a copy of an example program.

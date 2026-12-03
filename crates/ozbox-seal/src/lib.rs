@@ -51,30 +51,6 @@ impl std::fmt::Display for SealError {
 
 impl std::error::Error for SealError {}
 
-/// The operating system's random numbers, as the generator HPKE asks for.
-struct SystemRandom;
-
-impl rand_core::RngCore for SystemRandom {
-    fn next_u32(&mut self) -> u32 {
-        let mut b = [0u8; 4];
-        self.fill_bytes(&mut b);
-        u32::from_le_bytes(b)
-    }
-    fn next_u64(&mut self) -> u64 {
-        let mut b = [0u8; 8];
-        self.fill_bytes(&mut b);
-        u64::from_le_bytes(b)
-    }
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
-        // a machine whose random numbers fail must not go on with a weak key: stop the process, never a guess
-        if getrandom::getrandom(dest).is_err() {
-            std::process::abort();
-        }
-    }
-}
-
-impl rand_core::CryptoRng for SystemRandom {}
-
 /// A service key: the private half stays in this value (zeroized when dropped) and is never printed.
 pub struct ServiceKey {
     secret: Zeroizing<[u8; KEY_LEN]>,
@@ -176,13 +152,12 @@ pub fn seal(
     plaintext: &[u8],
 ) -> Result<(Vec<u8>, Vec<u8>), SealError> {
     let pk = <Kem as hpke::Kem>::PublicKey::from_bytes(recipient).map_err(|_| SealError::BadKey)?;
-    let (encapped, ct) = hpke::single_shot_seal::<ChaCha20Poly1305, HkdfSha256, Kem, _>(
+    let (encapped, ct) = hpke::single_shot_seal::<ChaCha20Poly1305, HkdfSha256, Kem>(
         &OpModeS::Base,
         &pk,
         info,
         plaintext,
         aad,
-        &mut SystemRandom,
     )
     .map_err(|_| SealError::BadKey)?;
     Ok((encapped.to_bytes().to_vec(), ct))
