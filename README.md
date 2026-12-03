@@ -231,11 +231,12 @@ releases (see [docs/releases.md](docs/releases.md)). We mark every worked exampl
 - **Planned** is designed, not built.
 
 **Proven on a real AWS box:** setting up an account, creating a box, SSH and the web IDE, pause and resume, snapshot, clone and
-destroy, upgrading a box onto a newer image, and the `ozbox admin` repair path.
+destroy, upgrading a box onto a newer image, the `ozbox admin` repair path, and linking Telegram with a passkey and receiving its
+notifications (phase P1 of [ADR 0050](docs/adr/0050-telegram-is-a-control-surface-a-closed-table-of-acts-delegated-in-advance-by-passkey-and-never-an-approver.md)).
 
 **Built and tested, not yet proven on a real box:** supervised agent runs, the permission engine and Production grants, the tool
 host, the audit log, the credential broker and encrypted secret store, the runner user and egress proxy, memory and skills,
-orchestration, schedules and triggers, chat, linking Telegram with a passkey (phase P1 of [ADR 0050](docs/adr/0050-telegram-is-a-control-surface-a-closed-table-of-acts-delegated-in-advance-by-passkey-and-never-an-approver.md); box power and `/run` are not built), local models, repository backups, bill reconciliation, the dashboard running as a
+orchestration, schedules and triggers, chat, talking to an agent from Telegram (box power and `/run` are not built), local models, repository backups, bill reconciliation, the dashboard running as a
 service behind your own domain, and the box memory guard (compressed swap, protected services, capped jobs; its real-box proof is
 `scripts/real-box-memory-proof.sh`). Hetzner Cloud support is covered by simulated tests and has no clone.
 

@@ -9,9 +9,9 @@ Link your Telegram account to Oz Box with a passkey, decide in the dashboard wha
 a coding agent on the boxes you chose from anywhere. **A chat never approves, denies, stops a run, raises a spending limit or
 touches a secret**: it only tells you something is waiting, and you decide that in the dashboard with your passkey.
 
-See [how to read the status](/use-cases#how-to-read-the-status). **Everything on this page is Preview**: built and covered by tests
-against a fake Telegram and a software passkey, **not yet run on a real box with a real phone**. Use a test bot until you have done the
-real-phone steps at the bottom. What is not built yet is listed in section 7, so nothing here promises it.
+See [how to read the status](/use-cases#how-to-read-the-status). Linking an account and getting notifications **Work**: we run them every day on a real box with a real phone. The rest of the
+page is marked section by section, and a section still marked Preview is built and covered by tests against a fake Telegram and a
+software passkey; use a test bot for those until you have done the real-phone steps at the bottom. What is not built yet is listed in section 7, so nothing here promises it.
 
 ---
 
@@ -37,7 +37,7 @@ A dashboard with **no sign-in cannot link Telegram** (there is no person to bind
 address** can read but cannot delegate anything, because a phone could not be sent to it ("no address: Telegram cannot hand you to the
 dashboard").
 
-**Status:** Preview.
+**Status:** Works.
 
 ## 2. What a chat can do
 
@@ -124,7 +124,7 @@ is [ADR 0050](/adr/0050-telegram-is-a-control-surface-a-closed-table-of-acts-del
 
 ## Trying it on a real phone
 
-This is what makes the Preview mark honest, and it is run by a person, with a **test bot**, not your everyday one.
+This is what moved linking and notifications to Works; run it again for the sections still marked Preview. It is run by a person, with a **test bot**, not your everyday one.
 
 1. Make a test bot with BotFather and set group joining off and privacy mode on. Do not use a bot that your team relies on.
 2. On a dashboard with a sign-in, a passkey and a **public address** (Settings → Access), save the token and switch Telegram on.
