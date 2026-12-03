@@ -63,7 +63,11 @@ for (const width of WIDTHS) {
       // By box: alpha and beta, with a difference that is a sign and a word, never only a colour
       const boxes = page.getByTestId('bill-box-table');
       await expect(boxes).toContainText('alpha');
-      await expect(page.getByTestId('bill-service-table')).toContainText('Amazon Virtual Private Cloud');
+      // The service table is for THIS month (UTC days, as the server keeps them). The demo puts that line on a finished
+      // day of the month when there is one; on the 1st there is none, so the line is in the drift row (asserted above)
+      // and correctly absent from the month's table.
+      if (new Date().getUTCDate() === 1) await expect(page.getByTestId('bill-service-table')).not.toContainText('Amazon Virtual Private Cloud');
+      else await expect(page.getByTestId('bill-service-table')).toContainText('Amazon Virtual Private Cloud');
 
       // The budget says which figure it used. On the first two days of a month the bill has no finished day in the
       // month yet, so the estimate is used and the page must say that instead.

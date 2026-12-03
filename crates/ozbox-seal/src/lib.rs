@@ -51,30 +51,6 @@ impl std::fmt::Display for SealError {
 
 impl std::error::Error for SealError {}
 
-/// The operating system's random numbers, as the generator HPKE asks for.
-struct SystemRandom;
-
-impl rand_core::RngCore for SystemRandom {
-    fn next_u32(&mut self) -> u32 {
-        let mut b = [0u8; 4];
-        self.fill_bytes(&mut b);
-        u32::from_le_bytes(b)
-    }
-    fn next_u64(&mut self) -> u64 {
-        let mut b = [0u8; 8];
-        self.fill_bytes(&mut b);
-        u64::from_le_bytes(b)
-    }
-    fn fill_bytes(&mut self, dest: &mut [u8]) {
-        // a machine whose random numbers fail must not go on with a weak key: stop the process, never a guess
-        if getrandom::getrandom(dest).is_err() {
-            std::process::abort();
-        }
-    }
-}
-
-impl rand_core::CryptoRng for SystemRandom {}
-
 /// A service key: the private half stays in this value (zeroized when dropped) and is never printed.
 pub struct ServiceKey {
     secret: Zeroizing<[u8; KEY_LEN]>,
@@ -176,13 +152,12 @@ pub fn seal(
     plaintext: &[u8],
 ) -> Result<(Vec<u8>, Vec<u8>), SealError> {
     let pk = <Kem as hpke::Kem>::PublicKey::from_bytes(recipient).map_err(|_| SealError::BadKey)?;
-    let (encapped, ct) = hpke::single_shot_seal::<ChaCha20Poly1305, HkdfSha256, Kem, _>(
+    let (encapped, ct) = hpke::single_shot_seal::<ChaCha20Poly1305, HkdfSha256, Kem>(
         &OpModeS::Base,
         &pk,
         info,
         plaintext,
         aad,
-        &mut SystemRandom,
     )
     .map_err(|_| SealError::BadKey)?;
     Ok((encapped.to_bytes().to_vec(), ct))
@@ -242,6 +217,8 @@ mod tests {
         let a = aad(&["import", "app", "staging"]);
         let (enc, ct) = seal(&k.public(), &i, &a, SENTINEL).unwrap();
         assert_eq!(enc.len(), KEY_LEN);
+        // the wire form: the plaintext then the 16-byte ChaCha20-Poly1305 tag, as the standard lays it out
+        assert_eq!(ct.len(), SENTINEL.len() + 16);
         assert_eq!(&k.open(&i, &a, &enc, &ct).unwrap()[..], SENTINEL);
     }
 
@@ -337,6 +314,11 @@ mod tests {
             "1c5250d8034ec2b784ba2cfd69dbdb8af406cfe3ff938e131f0def8c8b60b4db21993c62ce81883d2dd1b51a28",
         );
         let k = ServiceKey::from_secret_bytes(&sk_r).unwrap();
+        // the public half derived from the private one is the standard's pkRm
+        assert_eq!(
+            public_to_hex(&k.public()),
+            "4310ee97d88cc1f088a5576c77ab0cf5c3ac797f3d95139c6c84b5429c59662a"
+        );
         assert_eq!(
             &k.open(&info, &aad, &enc, &ct).unwrap()[..],
             b"Beauty is truth, truth beauty"

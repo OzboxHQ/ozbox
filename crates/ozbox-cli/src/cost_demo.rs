@@ -29,6 +29,13 @@ pub fn fixture(now_ms: u64, boxes: &[String]) -> (BillReport, BTreeMap<String, D
     sorted.sort();
     sorted.dedup();
     let boxes = sorted.as_slice();
+    // The unmodelled service goes on a finished day of the CURRENT month where there is one (the page's service table
+    // is for this month), so it is on the page whatever the date: three days back, or yesterday at the start of a month.
+    let day_of_month: u64 = day_key(now_ms)
+        .get(8..10)
+        .and_then(|d| d.parse().ok())
+        .unwrap_or(31);
+    let vpc_back = day_of_month.saturating_sub(1).clamp(1, 3);
     let mut estimate = BTreeMap::new();
     let mut days = Vec::new();
     for back in 0..=DAYS {
@@ -53,7 +60,7 @@ pub fn fixture(now_ms: u64, boxes: &[String]) -> (BillReport, BTreeMap<String, D
             let wobble = 1.0 + ((i as u64 * 7 + back * 3) % 5) as f64 / 100.0 - 0.02;
             let mut machine = em * wobble;
             // one box's day has a service the estimate does not model
-            if i == 0 && back == 3 {
+            if i == 0 && back == vpc_back {
                 lines.push(line(Some(name), VPC, 12.0));
             }
             // another box was watched for only part of a day, so its estimate is short
